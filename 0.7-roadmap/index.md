@@ -2,12 +2,51 @@
 
 # Awa 0.7 — Design & Roadmap
 
-> **Status:** Proposed. This is the design document for the 0.7 release cycle: strategic
-> decisions, workstreams, fully-scoped issues (existing and new), experiments with decision
-> rules, milestones, and release gates. Companion context: [0.7 planning brief](https://github.com/hardbyte/awa/blob/main/docs/0.7-planning-brief.md)
+> **Status:** Proposed; scope revised 2026-11-03 (below). Live release state, gate
+> checklists and the gap map are in [#383](https://github.com/hardbyte/awa/issues/383); where they
+> differ from this document, #383 is current. Companion context: [0.7 planning brief](https://github.com/hardbyte/awa/blob/main/docs/0.7-planning-brief.md)
 > (0.6 recap, open-issue inventory, the #169 hot-row chronology, and the #197 process template).
 > No timeline, effort, or cost assumptions are made; sequencing is expressed as dependencies
 > and gates, not dates.
+
+## Scope revision (2026-11-03)
+
+0.7 ships the storage and claim-path work already on `main` (migrations v041 onward) plus three
+themes from this document: **operations** (WS-3, D3, D5), **observability** (WS-4) and
+**tracing** (D8). Workstream WS-5 and the remaining unstarted issues move to 0.8:
+
+| Moved to 0.8 | Was |
+| --- | --- |
+| #340 per-key execution control | M4, D4 |
+| #341 backpressure | M4 |
+| #401 transactional completion | M4 |
+| #118 serverless `tick()` | M2 |
+| #295 segment-engine RFC | M5. Gate A kept the incremental queue-storage design. |
+| #303 maintenance task split, #418 fragmented-backlog drain | M5 / evidence track |
+| #360 residual triage | M0. The harness core (#362) and its `queue_storage` CI leg stay in 0.7 and already run green; only triage of leftover canonical-only test artifacts moves, and nothing in M0 depends on it. |
+| #377 versioned docs site, #385 hot reload | WS-6 / not scheduled |
+
+#342, the SQL producer contract, is in 0.7 as `awa.insert_job` ([the contract](../add-jobs-from-sql/index.md)). It computes
+`unique_key` in PostgreSQL rather than leaving it to the client. The `concurrency_key` option, its digest and
+its vectors move to 0.8 with #340.
+
+#14 job dependencies (M4, D7) is not planned for any release: the issue was closed on 2026-12-26.
+See [ADR-034](../adr/034-job-dependencies/index.md).
+
+Consequences for the sections below:
+
+- **M2** keeps #282, #343, #344, #372, #373 and #374, and adds #424 (`awa queue await-drain`).
+  The tick()-only demo leaves its exit criterion.
+- **M3** keeps its exit criterion. Rust and Python propagation shipped (ADR-039); what remains is
+  a Python retry trace-link test and the #375 timeline. #376 alerts and #391 join M3.
+- **M4 and M5** move to 0.8. Their ADRs (033, 034, 035, 042) stay Proposed. M6's beta no longer
+  waits on them.
+- **§7 gates.** Gate 1 drops the dependency-promotion and claim-time key-gating models. Gate 2
+  drops the ≥9k jobs/s partitioned preset and adds `claim_ready_runtime` p99 on the release
+  candidate. Gate 3's 14 consecutive green runs count runs of the chaos workflow, which runs
+  weekly since #500; #383 tracks how the window is run before RC. Gate 5 drops the SQL contract
+  and the versioned docs site.
+- **§10** dispositions for the moved issues are superseded by the table above.
 
 ---
 
@@ -140,7 +179,9 @@ mechanism: `InsertOpts::after(JobRef)` parks B in the deferred backlog in a `wai
 A's guarded finalization transactionally promotes B (success) or applies B's declared
 `on_parent_failure` policy (`cancel` default | `enqueue_with_context` | `discard`). Exactly one
 parent. No fan-in, no fan-out, no DAG type, no workflow state — restated as a non-goal in the
-ADR.
+ADR. Fan-out here means releasing a tracked group of dependents; independent follow-ups enqueued
+in one transaction (ADR-029 specs, ADR-046 staging) are not tracked as a group and are not
+fan-out in this sense.
 
 **Rationale:** The promotion mechanism already exists (ADR-029 inserts follow-ups atomically
 with the finalize UPDATE); #14 is mostly a parking state and a policy enum. Single-parent A→B
@@ -186,7 +227,7 @@ this roadmap and not yet filed.
 | **#371** Ring-state metadata striping | P1 | The residual pinned-horizon accumulators after #355 are `lease_ring_state` (~14k dead tuples/hr) and `claim_ring_state` (~3.5k). Apply the ADR-026 discipline (striping or delta-append) to ring bookkeeping. Small, measurable, keeps the "no dominant hot row" invariant tight. **Accept:** long-horizon idle-phase dead tuples for ring-state ≤ noise. |
 | **#341** Backpressure | P1 | Per the issue's own design lean: **soft-signal default, opt-in hard rejection.** Concretely: (a) enqueue paths can return a depth signal (`EnqueueOutcome::pressure`) sourced from lane-head cursors (index-only, no scans); (b) `InsertOpts::backpressure: Off \| Signal \| Reject{limit}` — `Reject` returns a typed error and is documented as *changing transactional-enqueue semantics* (ADR-006 tension made explicit); (c) `PacedProducer` helpers in Rust + Python (the pattern the bench harness already proved externally); (d) metrics `awa.enqueue.backpressure.{signaled,rejected}`. E6 validates defaults. **Accept:** 2×-capacity offered load with paced producer holds bounded depth; hard-reject never enabled implicitly. |
 | **#380** Adaptive claimers (experiment-gated) | P2 | E4: bounded controller adjusting per-queue claimers within `[1, max]` on lane-lag signal, opt-in. Addresses the single-shard default-shape ceiling (10k offered / 4k completed) without making users hand-tune `claimers`. Ships only if E4 shows stability under bursty load; otherwise document tuning presets instead. |
-| **#303** Maintenance-task split | P2 | Unchanged: telemetry-gated. Check `awa_maintenance_branch_overrun_total` across beta fleets; implement the rescue+promote split only if non-trivial overruns appear; else close wontfix as the issue itself proposes. |
+| **#303** Maintenance-task split | P2 | Implemented ([ADR-051](../adr/051-maintenance-recovery-loop/index.md)): shipped in 0.6.17 and forward-ported, after a reproduction showed one locked cron row stalls promotion and rescue for as long as the lock is held; the overrun counter does not see that stall. |
 
 ### WS-3 · Deployment & operations (D3, D5)
 
@@ -216,7 +257,7 @@ this roadmap and not yet filed.
 | **#340** Per-key control — Tier 2 | P2 (E5-gated) | **ADR-033.** Fleet-exact concurrency via a database-authoritative policy plus an append-only execution grant encoded in keyed row-local claim evidence (preferred) or a separate E5 ledger candidate. Claim decisions use transaction-scoped key try-locks; keyed-only jobs route shard-locally; the allocator admits only a contiguous FIFO prefix, never advances over a gated head, probes other bounded lanes, and distinguishes gated from idle. Grant closure emits a transactional queue wakeup; gated dispatchers wait on notify plus a safety poll. Limit reductions fence admission in a short epoch transition, verify outside the exclusive row-lock window under a bounded timeout, and refuse while any key exceeds the target; an incomplete or over-target verification leaves the transition pending for epoch-guarded resume or cancel. Complete-coverage enablement rejects legacy rows without authoritative key identity until drained or backfilled; an explicit partial-legacy mode may admit them ungoverned with non-green diagnostics and metrics. Ships only if E5 shows acceptable claim/pickup cost, no hot mutable counter family, no cursor-monotonicity violation, and no #246 regression. Cross-key fairness is separate. |
 | **#401** Caller-owned finalization | P1 | **ADR-042.** A distinct caller-owned handler return type plus Rust `complete_in_tx` / a versioned SQL completion function let application rows and completion of the exact run lease commit together. Both bindings use one hardened `SECURITY DEFINER` function, so the application role needs no direct Awa-table grants. The runtime reconciles a durable `FinalizationToken` on every handler exit; after a bounded database outage it may release the heavyweight local permit while leaving the durable attempt/grant open for rescue. Completion-only v1, queue-storage only, opt-in single-job slow path; explicit in-transaction follow-ups replace process-local Completed specs for participating kinds. This 0.7 item owns the narrow ADR-043 substrate it requires: provision the bounded `NOLOGIN` execution owner, install and transfer the exact `complete_job` function, revoke `PUBLIC`, apply only its manifest-listed application grant, and validate ownership/ACL plus role-graph closure on the oldest and newest supported PostgreSQL majors. It does not implement the ordinary-runtime capability split. **Accept:** `awa doctor` diagnoses missing, excessive, transitively reachable, and incorrectly owned finalizer grants for the configured application role. |
 | **#14** Job dependencies | P1 | **ADR-034**, per D7: `InsertOpts::after(JobRef)`, `waiting_on` deferred state, transactional promotion on parent finalize via ADR-029 machinery, `on_parent_failure: Cancel \| EnqueueWithContext \| Discard`. Single parent only; DAG/fan-in/fan-out named non-goals. TLA+ witness for the promote-on-finalize race (parent finalizes concurrently with child cancel). Rust + Python parity, UI shows the dependency edge on both jobs. |
-| **#342** SQL producer contract | P1 | Introduce `awa.insert_job` as the single-signature public capability (D6), backed by internal compatibility/storage helpers. Its one extension point is a final `opts jsonb DEFAULT '{}'::jsonb` argument; optional keys evolve additively without overloads. Document request/result/error semantics versioned against `schema_version`; compute the domain-separated SHA-256 `concurrency_key` digest (PostgreSQL's built-in `sha256()` — `unique_key` stays client-side BLAKE3 per ADR-002) and ADR-033 shard precedence (`ordering_key`, else `concurrency_key`, else rotor) authoritatively in PostgreSQL rather than trusting a client shard; publish cross-language BLAKE3 `unique_key`, SHA-256 concurrency-digest, and routing vectors; provide a conformance script any producer implementation can run against a live schema; and ship `docs/sql-producer-contract.md`. Reference snippets (Node/Go) are *examples*, explicitly unsupported — no official third-language clients (issue's own out-of-scope). |
+| **#342** SQL producer contract | P1 | Introduce `awa.insert_job` as the single-signature public capability (D6), backed by internal compatibility/storage helpers. Its one extension point is a final `opts jsonb DEFAULT '{}'::jsonb` argument; optional keys evolve additively without overloads. Document request/result/error semantics versioned against `schema_version`; compute the domain-separated SHA-256 `concurrency_key` digest (PostgreSQL's built-in `sha256()` — `unique_key` stays client-side BLAKE3 per ADR-002) and ADR-033 shard precedence (`ordering_key`, else `concurrency_key`, else rotor) authoritatively in PostgreSQL rather than trusting a client shard; publish cross-language BLAKE3 `unique_key`, SHA-256 concurrency-digest, and routing vectors; provide a conformance script any producer implementation can run against a live schema; and ship `docs/add-jobs-from-sql.md`. Reference snippets (Node/Go) are *examples*, explicitly unsupported — no official third-language clients (issue's own out-of-scope). |
 | **#81 / #83** Research | P3 | Deliver the written recommendations the issues ask for, during 0.7, so 0.8 planning inherits decisions instead of open questions. #81's recommendation should explicitly evaluate whether ADR-034 (A→B) + ADR-029 (follow-ups) already constitute the "very constrained first-class API" endpoint — my expectation is yes, and the workflow-engine boundary holds there. |
 
 ### WS-6 · Developer experience & documentation
@@ -336,13 +377,13 @@ named.
 closure with evidence.
 
 **M2 — Deployment shapes.**
-Issues #282, #372 (ADR-027/028 → Accepted), #118, #343, #373, #374, and #344 (last — consumes
+Issues #282, #372 (ADR-027/028 → Accepted), #343, #373, #374, #424, and #344 (last — consumes
 all of the above).
 *Exit:* the four-surface reference topology (private admin, public signed callbacks, workers,
-maintenance-only) installable from the Helm chart with kind smoke in CI; tick()-only demo green.
+maintenance-only) installable from the Helm chart with kind smoke in CI.
 
 **M3 — Observability.**
-Issue #110 (Rust path → Python boundary), the E8 gate, #375, and #376.
+Issue #110 (Rust path → Python boundary), the E8 gate, #375, #376 and #391.
 *Exit:* a job enqueued in a traced FastAPI request shows one connected trace through a Python
 worker retry to completion; UI attempt timeline links to it.
 
@@ -359,7 +400,7 @@ the raised bar.
 *Exit:* §7 performance gate numbers hold on clean main.
 
 **M6 — Release train.**
-`0.7.0-beta.1` when M0+M2+M3 are done and M4/M5 are merge-complete (judgment-call gates resolve
+`0.7.0-beta.1` when M0+M2+M3 are done (M4 and M5 moved to 0.8 and do not gate it; judgment-call gates resolve
 under beta exposure, per the 0.6 precedent). RC when every §7 gate is green. Stable when the
 tracker checklist is fully checked, release notes carry caveated evidence (not universal
 claims), and publish mechanics (crates in dependency order, wheels, chart OCI push, Docker,
@@ -368,6 +409,9 @@ GitHub release) are green.
 ---
 
 ## 7. Release gates for 0.7.0 stable
+
+> The scope revision changes Gates 1, 2, 3 and 5 (see the top of this document). The list below
+> is the original baseline; #383 holds the current checklist.
 
 The #383 tracker opens with these as live checklists (the #197 template, six gates):
 
@@ -405,7 +449,7 @@ The #383 tracker opens with these as live checklists (the #197 template, six gat
 ## 9. Explicitly out of scope for 0.7
 
 - **Workflow engine features**: DAGs, fan-in/fan-out, sagas, workflow state (D7; #81 guards).
-- **Official non-Rust/Python client libraries** (#342 ships the contract, not clients).
+- **Supported non-Rust/Python client libraries** (#342 ships the contract, not clients). [ADR-059](../adr/059-clients-in-other-languages/index.md) allows previews without a compatibility promise, and sets what one needs to become supported.
 - **Replica-aware topologies / read-replica routing** (unchanged from the 0.6 decision).
 - **Authz granularity tiers** on the admin surface (auth ships; roles deferred, per #343).
 - **Strict PostgreSQL capability roles for the ordinary runtime** (#452 / ADR-043). #401 ships the
@@ -433,7 +477,7 @@ The #383 tracker opens with these as live checklists (the #197 template, six gat
 | #401 caller-owned finalization | **In**, P1, M4 (ADR-042; composes with #342 and #340). |
 | #452 PostgreSQL capability boundary | ADR-043 design only beyond #401's narrow 0.7 bounded-owner/finalizer-manifest slice; ordinary-runtime implementation deferred beyond 0.7. |
 | #335 CI sharding | **In**, P0, M0, first. |
-| #303 maintenance split | Telemetry-gated during beta; implement or close-wontfix per its own rule. |
+| #303 maintenance split | Implemented ([ADR-051](../adr/051-maintenance-recovery-loop/index.md)); shipped in 0.6.17 and forward-ported. |
 | #295-adjacent #246 regression | **In**, P0 (E2 first; fix or fold into Gate A). |
 | #282 maintenance-only role | **In**, P0, M2 (ADR-028 → Accepted). |
 | #256 SeaORM | Verify shipped (crate exists, publish chain updated); close. |

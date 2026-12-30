@@ -76,9 +76,10 @@ before storage. A domain-separated SHA-256 digest, rather than the raw caller ke
 every live representation and every wide representation that can later be re-enqueued: ready,
 deferred, lease, retry, and DLQ rows. SHA-256 rather than ADR-002's BLAKE3 is deliberate: the
 public SQL contract computes this digest authoritatively inside PostgreSQL, and `sha256()` is a
-PostgreSQL built-in, while BLAKE3 would require an extension or an impractical procedural
-implementation. `unique_key` remains client-side BLAKE3 under ADR-002; the two key families
-intentionally use different algorithms and computation venues, and the #342 vectors cover both.
+PostgreSQL built-in, while BLAKE3 needs an extension or a procedural implementation. (`awa.insert_job`
+has one for `unique_key`, which has to match keys that already exist. A new key has no such
+constraint.) `unique_key` remains BLAKE3 under ADR-002; the two key families intentionally use
+different algorithms, and the vectors cover both.
 Narrow terminal rows and compact successful completions hydrate the digest from their retained
 ready backing row under ADR-026 instead of widening the terminal hot path. The fallback is
 evaluated once at enqueue; it is not recomputed from routing state later.
@@ -240,7 +241,9 @@ Every completion, retry/snooze, cancellation, DLQ, callback resolution, caller-o
 and rescue transaction that closes one or more keyed grants therefore emits the ordinary
 transactional queue notification for each distinct affected logical queue. PostgreSQL delivers the
 notification only after commit, so a woken claimer sees the closure. Batched closure paths dedupe
-queues before calling `pg_notify`.
+queues before calling `pg_notify`. [ADR-053](../053-coordination-off-the-commit-path/index.md) amends this: a
+closure awa commits hands its queues to the post-commit coalescer instead of notifying inside the
+transaction.
 
 `key_gated` is its own dispatcher wait class. It is busy for idle-prune/health purposes but does not
 hot-spin: the dispatcher waits for a queue notification plus a bounded safety poll for lost

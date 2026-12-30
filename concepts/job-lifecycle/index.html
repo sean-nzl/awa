@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://hardbyte.github.io/awa/concepts/job-lifecycle/">
       
       
-        <link rel="prev" href="../">
+        <link rel="prev" href="../scaling-a-hot-queue/">
       
       
         <link rel="next" href="../transactional-enqueue/">
@@ -113,8 +113,7 @@
             
   <span class="awa-version-note">
     These docs track <strong>main / 0.7 development</strong>.
-    Latest stable:
-    <a href="https://github.com/hardbyte/awa/releases/tag/v0.6.6">v0.6.6</a>.
+    See <a href="https://github.com/hardbyte/awa/releases">releases</a> for stable versions.
   </span>
 
           </div>
@@ -521,6 +520,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -638,6 +641,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../getting-started-typescript/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript (early preview)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started-blood/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blood (early preview)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../start/cli/" class="md-nav__link">
         
   
@@ -679,6 +738,20 @@
       
         
           
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -744,6 +817,174 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../queues-lanes-and-splitting-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Queues, lanes and splitting work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lanes-and-claiming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lanes and claiming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../claims-receipts-and-leases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claims, receipts and leases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rings: rotation and prune
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../batching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Batching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scaling-a-hot-queue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaling a hot queue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -835,6 +1076,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#poison-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Poison jobs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Poison jobs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#designing-for-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Designing for it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-one-turns-up-in-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When one turns up in production
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#where-to-go-next" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -869,6 +1149,34 @@
     
   
     Transactional enqueue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../failure-lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interactive failure lab
   
 
     
@@ -956,6 +1264,12 @@
       
         
           
+        
+      
+        
+      
+        
+      
         
       
         
@@ -1085,6 +1399,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../job-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Job output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../finding-jobs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finding jobs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../http-callbacks/" class="md-nav__link">
         
   
@@ -1121,6 +1491,34 @@
     
   
     Callback receivers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../external-resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    External resources
   
 
     
@@ -1180,6 +1578,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -1283,6 +1685,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../runtime-controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../deployment/" class="md-nav__link">
         
   
@@ -1347,6 +1777,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1360,10 +1794,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" >
         
           
-          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
             
   
   
@@ -1381,8 +1815,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1476,6 +1910,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration-notes-0.7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0.7 migration notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parked-slots-and-claim-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parked slots and claim routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1499,6 +1989,34 @@
     
   
     Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../admin-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admin dashboard observation
   
 
     
@@ -1751,6 +2269,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1896,6 +2420,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../add-jobs-from-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add jobs from SQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/sql-producer-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SQL producer contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../stability/" class="md-nav__link">
         
   
@@ -1932,6 +2512,34 @@
     
   
     Architecture decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../incidents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Incident reports
   
 
     
@@ -2137,6 +2745,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#poison-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Poison jobs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Poison jobs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#designing-for-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Designing for it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-one-turns-up-in-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When one turns up in production
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#where-to-go-next" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2203,6 +2850,65 @@
 </dl>
 <h2 id="what-crash-recovery-means">What crash recovery means<a class="headerlink" href="#what-crash-recovery-means" title="Permanent link">&para;</a></h2>
 <p>A running job is owned only for as long as its claim remains live. Heartbeats extend that claim. If the process stops, another worker can rescue the job after the claim expires. The original worker may still finish late, so completion writes are guarded by ownership and handlers must tolerate duplicate execution.</p>
+<h2 id="poison-jobs">Poison jobs<a class="headerlink" href="#poison-jobs" title="Permanent link">&para;</a></h2>
+<p>A poison job fails the same way on every attempt: bad input that crashes a parser, a payload that exhausts memory, a call that never returns. Every way an attempt can end counts against the job's <code>max_attempts</code>, so a poison job stops instead of cycling forever:</p>
+<table>
+<thead>
+<tr>
+<th>The attempt ends because</th>
+<th>Error recorded on the job</th>
+<th>Once attempts are spent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the handler returns an error or raises an exception</td>
+<td>the error</td>
+<td><code>failed</code>, or DLQ reason <code>max_attempts_exhausted</code></td>
+</tr>
+<tr>
+<td>the handler panics (Rust)</td>
+<td><code>handler panicked: &lt;message&gt;</code></td>
+<td><code>failed</code>, or DLQ reason <code>max_attempts_exhausted</code></td>
+</tr>
+<tr>
+<td>the worker stops heartbeating: crash, OOM kill, eviction, a native extension segfault</td>
+<td><code>heartbeat stale: worker presumed dead</code> (<code>receipt claim stale: …</code> on the receipt path)</td>
+<td><code>failed</code>, or DLQ reason <code>heartbeat_stale</code></td>
+</tr>
+<tr>
+<td>the attempt outlives the queue's <code>deadline_duration</code></td>
+<td><code>hard deadline exceeded</code></td>
+<td><code>failed</code>, or DLQ reason <code>deadline_exceeded</code></td>
+</tr>
+<tr>
+<td>a callback wait times out</td>
+<td><code>callback timed out</code></td>
+<td><code>failed</code>, or DLQ reason <code>callback_timeout</code></td>
+</tr>
+<tr>
+<td>a terminal error, arguments that do not deserialize, or a kind no worker handles</td>
+<td>the error</td>
+<td><code>failed</code> at once, or DLQ reason <code>terminal_error</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>failed</code> jobs move to the <a href="../../dead-letter-queue/">dead-letter queue</a> when the queue has it enabled. <code>Snooze</code> never spends an attempt.</p>
+<p>A crash ends every attempt running in that process, not just the poison one, so jobs that only shared the worker spend an attempt too. Keep <code>max_attempts</code> above one for work that should survive losing a node: with one attempt, any crash fails the job.</p>
+<h3 id="designing-for-it">Designing for it<a class="headerlink" href="#designing-for-it" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Raise a terminal error (<code>JobError::terminal</code>, <code>awa.TerminalError</code>) for input that can never succeed, so it skips the retries.</li>
+<li>Enable the DLQ on queues whose failures someone should inspect and redrive.</li>
+<li>Set <code>deadline_duration</code> close to the slowest legitimate attempt. It bounds how long a hung handler holds a worker before its attempt is counted; shortly after the deadline the worker drops a handler that is still waiting, so a hang cannot hold its slot forever. Code that blocks without yielding cannot be dropped, so give blocking calls their own timeouts.</li>
+<li>Put kinds that call fragile native code or unbounded external work on their own queue and worker pool, so a crash only takes down work that shares the risk.</li>
+</ul>
+<h3 id="when-one-turns-up-in-production">When one turns up in production<a class="headerlink" href="#when-one-turns-up-in-production" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Recognise it.</strong> The job's error history repeats one message across attempts. <code>awa job dump &lt;id&gt;</code> shows each attempt; a run of <code>presumed dead</code> or <code>hard deadline exceeded</code> errors points at the process, not the handler's own error path.</li>
+<li><strong>Stop one job.</strong> <code>awa job cancel &lt;id&gt;</code>. A running handler is signalled to stop. One stuck in blocking or CPU-bound code keeps its worker slot until it returns, but the job stays cancelled: a late finish is ignored.</li>
+<li><strong>Stop a kind.</strong> <code>awa queue pause &lt;queue&gt;</code> holds everything on the queue while you deploy a fix. Until a fix ships, the bound above ends each poison job after <code>max_attempts</code>.</li>
+<li><strong>Redrive after the fix.</strong> <code>awa dlq retry-bulk --queue &lt;queue&gt; --kind &lt;kind&gt;</code> submits a batch operation that re-runs the dead-lettered jobs with a fresh attempt budget; add <code>--wait</code> to wait for the maintenance leader to finish it.</li>
+</ol>
 <h2 id="where-to-go-next">Where to go next<a class="headerlink" href="#where-to-go-next" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Configure attempts, delays, timeouts, and queue concurrency in <a href="../../configuration/">Configuration</a>.</li>
@@ -2255,7 +2961,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: How AWA works">
+          <a href="../scaling-a-hot-queue/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Scaling a hot queue">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2265,7 +2971,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                How AWA works
+                Scaling a hot queue
               </div>
             </div>
           </a>
